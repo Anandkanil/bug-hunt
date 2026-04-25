@@ -22,7 +22,9 @@ Return ONLY the complete fixed file content. No markdown fences. No explanation.
       ],
       max_tokens: 3000,
     });
-    return res.choices[0].message.content;
+    let fixed = res.choices[0].message.content;
+    fixed = fixed.replace(/^```[\w]*\n?/gm, '').replace(/^```$/gm, '').trim();
+    return fixed;
   } catch {
     return content; // return original if fix fails
   }

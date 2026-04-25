@@ -3,13 +3,227 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bug Hunter — Codex Hackathon Kochi 2026</title>
+    <meta name="theme-color" content="#0a0a0f" />
+    <meta name="application-name" content="Bug Hunter v2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Bug Hunter | AI Bug Scanner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0a0f;
+        --surface: #12121a;
+        --surface-2: #1a1a26;
+        --border: #2a2a3e;
+        --primary: #7c3aed;
+        --success: #10b981;
+        --text: #f1f5f9;
+        --text-muted: #64748b;
+      }
+
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+      }
+
+      #boot-splash {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 24px;
+        color: var(--text);
+        font-family: Inter, system-ui, sans-serif;
+        background:
+          radial-gradient(1200px 650px at 20% 8%, rgba(124, 58, 237, 0.18), transparent 56%),
+          radial-gradient(900px 540px at 82% 85%, rgba(16, 185, 129, 0.14), transparent 48%),
+          var(--bg);
+      }
+
+      #boot-splash::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(42, 42, 62, 0.36) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(42, 42, 62, 0.32) 1px, transparent 1px);
+        background-size: 32px 32px;
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.18));
+        pointer-events: none;
+      }
+
+      .boot-card {
+        position: relative;
+        width: min(560px, 100%);
+        padding: 22px 22px 20px;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(26, 26, 38, 0.95) 0%, rgba(18, 18, 26, 0.96) 100%);
+        box-shadow:
+          0 22px 70px rgba(0, 0, 0, 0.62),
+          0 0 0 1px rgba(124, 58, 237, 0.18) inset;
+        overflow: hidden;
+      }
+
+      .boot-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -45%;
+        width: 40%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(124, 58, 237, 0.95), transparent);
+        animation: sweep 1.7s linear infinite;
+      }
+
+      .boot-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .boot-pill {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #c4b5fd;
+      }
+
+      .boot-title {
+        margin: 0;
+        font-size: clamp(1rem, 1.4vw, 1.2rem);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+
+      .boot-subtitle {
+        margin: 10px 0 14px;
+        color: #94a3b8;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .boot-status {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        margin-bottom: 10px;
+        color: var(--text-muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.78rem;
+      }
+
+      .boot-dots {
+        position: relative;
+        display: inline-block;
+        width: 22px;
+        text-align: left;
+      }
+
+      .boot-dots::after {
+        content: '...';
+        animation: dots 1.2s steps(4, end) infinite;
+      }
+
+      .boot-bar {
+        position: relative;
+        height: 8px;
+        border-radius: 999px;
+        border: 1px solid #2f3044;
+        background: #11121a;
+        overflow: hidden;
+      }
+
+      .boot-fill {
+        width: 34%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #7c3aed, #10b981);
+        box-shadow: 0 0 12px rgba(124, 58, 237, 0.65);
+        animation: boot-progress 1.25s ease-in-out infinite;
+      }
+
+      .boot-bar::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(241, 245, 249, 0.18), transparent);
+        animation: shimmer 1.8s linear infinite;
+      }
+
+      .boot-meta {
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.72rem;
+        color: #6b7280;
+      }
+
+      @media (max-width: 520px) {
+        .boot-card {
+          padding: 18px;
+        }
+
+        .boot-meta {
+          flex-direction: column;
+          gap: 6px;
+        }
+      }
+
+      @keyframes sweep {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(380%); }
+      }
+
+      @keyframes boot-progress {
+        0% { transform: translateX(-125%); }
+        100% { transform: translateX(290%); }
+      }
+
+      @keyframes shimmer {
+        0% { transform: translateX(-130%); }
+        100% { transform: translateX(130%); }
+      }
+
+      @keyframes dots {
+        0%, 20% { content: ''; }
+        40% { content: '.'; }
+        60% { content: '..'; }
+        80%, 100% { content: '...'; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot-splash" role="status" aria-live="polite" aria-label="Loading Bug Hunter">
+        <div class="boot-card">
+          <div class="boot-head">
+            <h1 class="boot-title">Bug Hunter v2</h1>
+            <span class="boot-pill">Cyberpunk Scanner</span>
+          </div>
+          <p class="boot-subtitle">Booting multi-agent runtime and preparing secure scan channels.</p>
+          <div class="boot-status">
+            <span>// initialising agent orchestrator<span class="boot-dots" aria-hidden="true"></span></span>
+            <span>level: high</span>
+          </div>
+          <div class="boot-bar" aria-hidden="true"><div class="boot-fill"></div></div>
+          <div class="boot-meta">
+            <span>theme: #0a0a0f / #7c3aed / #10b981</span>
+            <span>status: warm start</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

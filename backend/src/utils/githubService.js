@@ -20,9 +20,17 @@ export async function fetchRepoFiles(owner, repo, allowedExts, maxFiles, maxSize
 export async function createPR(owner, repo, fixes, bugReport, totalBugs) {
   const branch = `bugfix/auto-${Date.now()}`;
 
-  // Get default branch SHA
-  const { data: ref } = await octokit.git.getRef({ owner, repo, ref: 'heads/main' });
-  const baseSha = ref.object.sha;
+  // Resolve base branch SHA with main -> master fallback.
+  let baseBranch = 'main';
+  let baseSha;
+  try {
+    const { data: ref } = await octokit.git.getRef({ owner, repo, ref: 'heads/main' });
+    baseSha = ref.object.sha;
+  } catch {
+    const { data: ref } = await octokit.git.getRef({ owner, repo, ref: 'heads/master' });
+    baseSha = ref.object.sha;
+    baseBranch = 'master';
+  }
 
   // Create new branch
   await octokit.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: baseSha });
@@ -66,7 +74,7 @@ export async function createPR(owner, repo, fixes, bugReport, totalBugs) {
     owner, repo,
     title: `Bug Hunter: ${totalBugs} issue${totalBugs !== 1 ? 's' : ''} found and fixed`,
     head: branch,
-    base: 'main',
+    base: baseBranch,
     body: lines.join('\n'),
   });
 
